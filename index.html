@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Ameer Ahmed - 7-Week Health & Fitness Tracker">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSGVhbHRoIFRyYWNrZXIiLCJzaG9ydF9uYW1lIjoiSGVhbHRoIiwiZGVzY3JpcHRpb24iOiI3LVdlZWsgSGVhbHRoICYgRml0bmVzcyBUcmFja2VyIiwidGhlbWVfY29sb3IiOiIjMWExYTJlIiwiYmFja2dyb3VuZF9jb2xvciI6IiMxYTFhMmUiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsInN0YXJ0X3VybCI6Ii4vIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjxyZWN0IHdpZHRoPScxMDAnIGhlaWdodD0nMTAwJyByeD0nMjAnIGZpbGw9JyMxYTFhMmUnLz48dGV4dCB4PSc1MCcgeT0nNjUnIGZvbnQtc2l6ZT0nNTAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J3doaXRlJz7wn4+LPC90ZXh0Pjwvc3ZnPiIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231a1a2e'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>🏋</text></svg>">
+<title>Health Tracker — Ameer Ahmed</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#f0f2f5;--card:#fff;--text:#1a1a2e;--text2:#555;--text3:#888;
+--purple:#7c3aed;--purple-light:#ede9fe;--purple-dark:#5b21b6;
+--blue:#2563eb;--blue-light:#dbeafe;
+--green:#059669;--green-light:#d1fae5;
+--gold:#d97706;--gold-light:#fef3c7;
+--red:#dc2626;--red-light:#fee2e2;
+--gray:#6b7280;--gray-light:#f3f4f6;
+--nav-bg:#1a1a2e;--header-bg:#1a1a2e;
+--radius:14px;--shadow:0 2px 12px rgba(0,0,0,.08);
+--tab-height:68px;--header-height:56px;
+}
+html{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;background:var(--bg);color:var(--text)}
+body{padding-top:var(--header-height);padding-bottom:calc(var(--tab-height) + env(safe-area-inset-bottom,0px));overflow-x:hidden;min-height:100dvh}
+
+/* Header */
+.app-header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:var(--header-bg);color:#fff;display:flex;align-items:center;padding:0 20px;z-index:200;gap:12px}
+.app-header h1{font-size:1.15rem;font-weight:700;letter-spacing:.3px}
+.app-header .subtitle{font-size:.72rem;opacity:.6;margin-left:auto}
+
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--tab-height);background:var(--nav-bg);display:flex;justify-content:space-around;align-items:center;z-index:200;padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid rgba(255,255,255,.08)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:rgba(255,255,255,.45);font-size:.65rem;font-weight:600;cursor:pointer;padding:6px 12px;transition:color .2s;font-family:inherit;letter-spacing:.3px}
+.nav-btn svg{width:24px;height:24px;transition:transform .2s}
+.nav-btn.active{color:#fff}
+.nav-btn.active svg{transform:scale(1.12)}
+.nav-btn.active .nav-dot{opacity:1}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:#7c3aed;opacity:0;transition:opacity .2s}
+
+/* Tabs/Pages */
+.page{display:none;padding:16px;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card-title{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;color:var(--text3)}
+
+/* Health Stats Grid */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat-card .value{font-size:1.35rem;font-weight:800;margin-bottom:2px}
+.stat-card .label{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.stat-card .sub{font-size:.65rem;color:var(--text3);margin-top:2px}
+.stat-card.alert .value{color:var(--red)}
+.stat-card.good .value{color:var(--green)}
+.stat-card.info .value{color:var(--blue)}
+.stat-card.purple .value{color:var(--purple)}
+
+/* Calorie Summary */
+.cal-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.cal-card{border-radius:var(--radius);padding:14px;text-align:center;font-weight:700}
+.cal-card .num{font-size:1.6rem;display:block}
+.cal-card .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;opacity:.8}
+.cal-gym{background:var(--purple-light);color:var(--purple-dark)}
+.cal-rest{background:var(--gray-light);color:var(--gray)}
+.cal-walk{background:var(--gold-light);color:var(--gold)}
+
+/* Schedule */
+.schedule-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.sday{text-align:center;padding:10px 4px;border-radius:10px;font-size:.72rem;font-weight:600}
+.sday .d{font-weight:800;font-size:.78rem;margin-bottom:2px}
+.sday-push{background:var(--purple-light);color:var(--purple);border:2px solid var(--purple)}
+.sday-pull{background:var(--green-light);color:var(--green);border:2px solid var(--green)}
+.sday-legs{background:#fef3c7;color:var(--gold);border:2px solid var(--gold)}
+.sday-walk{background:#fef9e7;color:#92400e;border:2px solid #f59e0b}
+.sday-rest{background:var(--gray-light);color:var(--gray);border:2px solid #d1d5db}
+
+/* HDL Foods */
+.hdl-bar{display:flex;flex-wrap:wrap;gap:6px}
+.hdl-tag{background:var(--green-light);color:#065f46;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:600}
+
+/* Week Selector */
+.week-selector{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.week-btn{flex-shrink:0;padding:8px 18px;border-radius:30px;border:2px solid #e5e7eb;background:#fff;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit;color:var(--text2)}
+.week-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+/* Day Type Toggle */
+.day-toggle{display:flex;gap:6px;margin-bottom:16px;background:var(--gray-light);border-radius:30px;padding:4px}
+.day-btn{flex:1;padding:10px;border:none;border-radius:26px;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .25s;font-family:inherit;background:transparent;color:var(--text3)}
+.day-btn.active-gym{background:var(--purple);color:#fff}
+.day-btn.active-rest{background:var(--gray);color:#fff}
+.day-btn.active-walk{background:#f59e0b;color:#fff}
+
+/* Exercise Cards */
+.exercise-section{margin-bottom:16px}
+.exercise-section-header{padding:14px 18px;border-radius:var(--radius) var(--radius) 0 0;color:#fff;font-weight:700;font-size:1rem}
+.exercise-section-header span{font-size:.78rem;font-weight:400;opacity:.8;display:block;margin-top:2px}
+.push-header{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+.pull-header{background:linear-gradient(135deg,#059669,#34d399)}
+.legs-header{background:linear-gradient(135deg,#d97706,#fbbf24)}
+.exercise-item{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #f3f4f6;background:#fff;font-size:.9rem}
+.exercise-item:last-child{border-bottom:none;border-radius:0 0 var(--radius) var(--radius)}
+.ex-name{font-weight:600;flex:1}
+.ex-prescription{font-weight:700;color:var(--purple);font-size:.85rem;white-space:nowrap;margin-left:8px}
+.ex-tip{font-size:.75rem;color:var(--text3);margin-top:2px;font-style:italic}
+
+/* Treadmill card */
+.treadmill-card{background:var(--red-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.treadmill-card .icon{font-size:1.5rem}
+.treadmill-card .info{font-size:.85rem;font-weight:600;color:var(--red)}
+.treadmill-card .info span{font-weight:400;display:block;font-size:.75rem;color:#991b1b}
+
+/* Walk card */
+.walk-card{background:var(--gold-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.walk-card .icon{font-size:1.5rem}
+.walk-card .info{font-size:.85rem;font-weight:600;color:#92400e}
+.walk-card .info span{font-weight:400;display:block;font-size:.75rem;color:#78350f}
+
+/* Meal Cards */
+.meal-section{margin-bottom:18px}
+.meal-label{font-weight:700;font-size:.92rem;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #e5e7eb}
+.meal-label.gym-l{color:var(--purple);border-color:var(--purple-light)}
+.meal-label.rest-l{color:var(--gray);border-color:#d1d5db}
+.meal-label.walk-l{color:#92400e;border-color:#fef3c7}
+.meal-options{display:grid;grid-template-columns:1fr;gap:10px}
+.meal-opt{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fafafa;transition:box-shadow .2s}
+.meal-opt:active{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.meal-opt .opt-letter{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:#bbb;font-weight:700;margin-bottom:3px}
+.meal-opt .opt-name{font-weight:700;font-size:.92rem;margin-bottom:2px}
+.meal-opt .opt-desc{font-size:.78rem;color:var(--text3);margin-bottom:6px}
+.kcal{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:700}
+.kcal-gym{background:var(--purple-light);color:var(--purple)}
+.kcal-rest{background:var(--gray-light);color:var(--gray)}
+.kcal-walk{background:var(--gold-light);color:#92400e}
+.tea-note{text-align:center;color:var(--text3);font-size:.8rem;font-style:italic;margin-top:8px}
+
+/* Progress Tab */
+.progress-section{margin-bottom:18px}
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6}
+.check-item:last-child{border-bottom:none}
+.check-box{width:26px;height:26px;border:2px solid #d1d5db;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.check-box.checked{background:var(--green);border-color:var(--green)}
+.check-box.checked::after{content:'✓';color:#fff;font-weight:800;font-size:.85rem}
+.check-label{font-size:.9rem;font-weight:500}
+.check-label.done{text-decoration:line-through;color:var(--text3)}
+
+.input-row{display:flex;gap:10px;margin-bottom:12px;align-items:center}
+.input-row label{font-size:.85rem;font-weight:600;min-width:80px}
+.input-row input{flex:1;padding:10px 14px;border:2px solid #e5e7eb;border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff}
+.input-row input:focus{outline:none;border-color:var(--purple)}
+.save-btn{width:100%;padding:14px;background:var(--purple);color:#fff;border:none;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s}
+.save-btn:active{background:var(--purple-dark)}
+
+.history-entry{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:.85rem}
+.history-entry .date{color:var(--text3)}
+
+/* Treadmill Table */
+.tm-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.tm-table th{background:var(--red);color:#fff;padding:8px 6px;text-align:center;font-size:.72rem}
+.tm-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #f3f4f6}
+.tm-table tr:nth-child(even){background:#fff5f5}
+.tm-table tr.current-week{background:#fecaca;font-weight:700}
+
+/* Walk Table */
+.wk-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.wk-table th{background:#f59e0b;color:#fff;padding:8px 6px;text-align:center;font-size:.72rem}
+.wk-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #f3f4f6}
+.wk-table tr:nth-child(even){background:#fffbeb}
+.wk-table tr.current-week{background:#fef3c7;font-weight:700}
+
+/* Form tips toggle */
+.tips-toggle{font-size:.78rem;color:var(--purple);cursor:pointer;font-weight:600;padding:4px 0;margin-top:4px}
+.form-tips{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.form-tips.open{max-height:600px}
+.form-tip{font-size:.78rem;color:var(--text3);padding:6px 0 6px 18px;border-left:3px solid var(--purple-light)}
+
+/* Responsive desktop */
+@media(min-width:600px){
+.page{max-width:480px;margin:0 auto}
+.stats-grid{grid-template-columns:repeat(3,1fr)}
+.meal-options{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+<span style="font-size:1.3rem">🏋️</span>
+<h1>Health Tracker</h1>
+<span class="subtitle">Ameer Ahmed</span>
+</header>
+
+<!-- Pages -->
+<main>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+<div class="card-title" style="margin-bottom:10px">Health Summary</div>
+<div class="stats-grid">
+<div class="stat-card info"><div class="value">28.8</div><div class="label">BMI</div><div class="sub">Target &lt;25</div></div>
+<div class="stat-card alert"><div class="value">0.73</div><div class="label">HDL</div><div class="sub">Need &gt;1.03</div></div>
+<div class="stat-card alert"><div class="value">3.52</div><div class="label">Trigly</div><div class="sub">Need &lt;1.7</div></div>
+<div class="stat-card purple"><div class="value">95.6kg</div><div class="label">Weight</div><div class="sub">182.2cm</div></div>
+<div class="stat-card info"><div class="value">24.1%</div><div class="label">Body Fat</div><div class="sub">Dec 2025</div></div>
+<div class="stat-card good"><div class="value">1,929</div><div class="label">RMR</div><div class="sub">kcal/day</div></div>
+</div>
+
+<div class="card-title">Daily Calorie Targets</div>
+<div class="cal-summary">
+<div class="cal-card cal-gym"><span class="num">2,100</span><span class="lbl">Gym Day</span></div>
+<div class="cal-card cal-rest"><span class="num">1,800</span><span class="lbl">Rest Day</span></div>
+<div class="cal-card cal-walk"><span class="num">1,950</span><span class="lbl">Walk Day</span></div>
+</div>
+
+<div class="card">
+<div class="card-title">Weekly Schedule</div>
+<div class="schedule-row">
+<div class="sday sday-push"><div class="d">Mon</div>PUSH</div>
+<div class="sday sday-rest"><div class="d">Tue</div>REST</div>
+<div class="sday sday-pull"><div class="d">Wed</div>PULL</div>
+<div class="sday sday-rest"><div class="d">Thu</div>REST</div>
+<div class="sday sday-legs"><div class="d">Fri</div>LEGS</div>
+<div class="sday sday-walk"><div class="d">Sat</div>WALK</div>
+<div class="sday sday-rest"><div class="d">Sun</div>REST</div>
+</div>
+<div style="font-size:.78rem;color:var(--text3)"><strong>Weekly cardio:</strong> 3×30 min gym + Saturday long walk = 150-230 min</div>
+</div>
+
+<div class="card">
+<div class="card-title">HDL-Boosting Foods — Include Daily</div>
+<div class="hdl-bar">
+<span class="hdl-tag">Salmon</span><span class="hdl-tag">Tuna</span><span class="hdl-tag">Trout</span><span class="hdl-tag">Cod</span>
+<span class="hdl-tag">Walnuts</span><span class="hdl-tag">Almonds</span><span class="hdl-tag">Flaxseed</span><span class="hdl-tag">Chia Seeds</span>
+<span class="hdl-tag">Olive Oil</span><span class="hdl-tag">Wholegrains</span><span class="hdl-tag">Oats</span><span class="hdl-tag">Avocado</span>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Pilgrimage Prep — May 2026</div>
+<div style="font-size:.88rem;color:var(--text2)">
+<p>🎯 Target: 6+ mile (10+ km) continuous walk</p>
+<p style="margin-top:6px">Saturday walks build from <strong>60→140 min</strong> over 7 weeks. Wear pilgrimage shoes from Week 3+.</p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Current Week</div>
+<div style="text-align:center">
+<span id="dash-week" style="font-size:2.5rem;font-weight:800;color:var(--purple)">1</span>
+<span style="display:block;font-size:.78rem;color:var(--text3)">of 7</span>
+</div>
+</div>
+</div>
+
+<!-- ===== EXERCISE ===== -->
+<div class="page" id="page-exercise">
+<div class="week-selector" id="ex-weeks"></div>
+
+<div id="ex-treadmill"></div>
+<div id="ex-walk"></div>
+
+<div id="ex-push"></div>
+<div id="ex-pull"></div>
+<div id="ex-legs"></div>
+
+<div class="card" style="margin-top:8px">
+<div class="card-title">Treadmill Progression (Gym Days)</div>
+<table class="tm-table">
+<tr><th>Wk</th><th>Block 1 (Incline)</th><th>Block 2 (Flat)</th><th>~Cal</th></tr>
+<tr><td>1</td><td>20m @ 9%, 4.0</td><td>10m @ 0%, 5.0</td><td>250</td></tr>
+<tr><td>2</td><td>20m @ 9%, 4.5</td><td>10m @ 1%, 5.5</td><td>270</td></tr>
+<tr><td>3</td><td>20m @ 10%, 4.5</td><td>10m @ 2%, 5.5</td><td>290</td></tr>
+<tr><td>4</td><td>20m @ 10%, 5.0</td><td>10m @ 2%, 5.5</td><td>310</td></tr>
+<tr><td>5</td><td>20m @ 11%, 5.0</td><td>10m @ 3%, 6.0</td><td>330</td></tr>
+<tr><td>6</td><td>20m @ 12%, 5.0</td><td>10m @ 3%, 6.0</td><td>350</td></tr>
+<tr><td>7</td><td>20m @ 12%, 5.5</td><td>10m @ 4%, 6.0</td><td>370</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-title">Saturday Long Walk Progression</div>
+<table class="wk-table">
+<tr><th>Wk</th><th>Duration</th><th>Distance</th><th>Pace</th></tr>
+<tr><td>1</td><td>60 min</td><td>~5.0 km</td><td>Comfortable</td></tr>
+<tr><td>2</td><td>70 min</td><td>~5.8 km</td><td>Comfortable</td></tr>
+<tr><td>3</td><td>80 min</td><td>~6.5 km</td><td>Brisk</td></tr>
+<tr><td>4</td><td>90 min</td><td>~7.5 km</td><td>Brisk</td></tr>
+<tr><td>5</td><td>100 min</td><td>~8.3 km</td><td>Steady</td></tr>
+<tr><td>6</td><td>120 min</td><td>~10 km</td><td>Steady</td></tr>
+<tr><td>7</td><td>140 min</td><td>~11.5 km</td><td>Pilgrimage</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-title">Warm-Up &amp; Cool-Down (Every Session)</div>
+<div style="font-size:.85rem;color:var(--text2)">
+<p><strong>Warm-up (5 min):</strong> Light walk (flat, 4-5 km/h) + arm circles + leg swings + 10 bodyweight squats</p>
+<p style="margin-top:6px"><strong>Cool-down (5 min):</strong> Slow walk + static stretches (hold 20-30s each)</p>
+</div>
+</div>
+</div>
+
+<!-- ===== MEALS ===== -->
+<div class="page" id="page-meals">
+<div class="week-selector" id="ml-weeks"></div>
+<div class="day-toggle">
+<button class="day-btn" data-day="gym" onclick="setDayType('gym')">GYM</button>
+<button class="day-btn" data-day="rest" onclick="setDayType('rest')">REST</button>
+<button class="day-btn" data-day="walk" onclick="setDayType('walk')">WALK</button>
+</div>
+<div id="ml-content"></div>
+</div>
+
+<!-- ===== PROGRESS ===== -->
+<div class="page" id="page-progress">
+<div class="week-selector" id="pr-weeks"></div>
+
+<div class="card">
+<div class="card-title">Weekly Checklist</div>
+<div id="checklist"></div>
+</div>
+
+<div class="card">
+<div class="card-title">Track Your Progress</div>
+<div class="input-row">
+<label>Weight (kg)</label>
+<input type="number" step="0.1" id="inp-weight" placeholder="e.g. 94.5">
+</div>
+<div class="input-row">
+<label>Waist (cm)</label>
+<input type="number" step="0.1" id="inp-waist" placeholder="e.g. 96">
+</div>
+<button class="save-btn" onclick="saveProgress()">Save This Week</button>
+</div>
+
+<div class="card">
+<div class="card-title">History</div>
+<div id="progress-history"></div>
+</div>
+</div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+<button class="nav-btn active" data-page="dashboard" onclick="switchTab('dashboard')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+Dashboard
+<div class="nav-dot"></div>
+</button>
+<button class="nav-btn" data-page="exercise" onclick="switchTab('exercise')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M4 12h16M6.5 17.5h11"/><circle cx="4" cy="6.5" r="1.5"/><circle cx="20" cy="6.5" r="1.5"/><circle cx="4" cy="17.5" r="1.5"/><circle cx="20" cy="17.5" r="1.5"/></svg>
+Exercise
+<div class="nav-dot"></div>
+</button>
+<button class="nav-btn" data-page="meals" onclick="switchTab('meals')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+Meals
+<div class="nav-dot"></div>
+</button>
+<button class="nav-btn" data-page="progress" onclick="switchTab('progress')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+Progress
+<div class="nav-dot"></div>
+</button>
+</nav>
+
+<script>
+// ====== DATA ======
+const treadmill = [
+{b1:'20 min @ 9%, 4.0 km/h',b2:'10 min @ 0%, 5.0 km/h',cal:250},
+{b1:'20 min @ 9%, 4.5 km/h',b2:'10 min @ 1%, 5.5 km/h',cal:270},
+{b1:'20 min @ 10%, 4.5 km/h',b2:'10 min @ 2%, 5.5 km/h',cal:290},
+{b1:'20 min @ 10%, 5.0 km/h',b2:'10 min @ 2%, 5.5 km/h',cal:310},
+{b1:'20 min @ 11%, 5.0 km/h',b2:'10 min @ 3%, 6.0 km/h',cal:330},
+{b1:'20 min @ 12%, 5.0 km/h',b2:'10 min @ 3%, 6.0 km/h',cal:350},
+{b1:'20 min @ 12%, 5.5 km/h',b2:'10 min @ 4%, 6.0 km/h',cal:370}
+];
+
+const longWalk = [
+{dur:'60 min',dist:'~5.0 km (3.1 mi)',pace:'Comfortable'},
+{dur:'70 min',dist:'~5.8 km (3.6 mi)',pace:'Comfortable'},
+{dur:'80 min',dist:'~6.5 km (4.0 mi)',pace:'Brisk'},
+{dur:'90 min',dist:'~7.5 km (4.7 mi)',pace:'Brisk'},
+{dur:'100 min',dist:'~8.3 km (5.2 mi)',pace:'Steady'},
+{dur:'120 min',dist:'~10 km (6.2 mi)',pace:'Steady'},
+{dur:'140 min',dist:'~11.5 km (7.1 mi)',pace:'Pilgrimage pace'}
+];
+
+const exercises = {
+push: {
+title:'PUSH — Chest, Shoulders, Triceps',
+color:'push',
+items:[
+{name:'Chest Press Machine',muscle:'Chest',rest:'90s',tip:'Back flat against pad. Push forward, don\'t lock elbows. Slow 2-sec return.'},
+{name:'Shoulder Press Machine',muscle:'Shoulders',rest:'90s',tip:'Push overhead, nearly straight arms. Keep core tight, don\'t arch back.'},
+{name:'Pec Deck / Cable Flyes',muscle:'Chest (Inner)',rest:'60s',tip:'Squeeze pads together. Focus on chest squeeze at centre. Slow controlled.'},
+{name:'Dumbbell Lateral Raises',muscle:'Side Delts',rest:'60s',tip:'Raise arms to shoulder height. Slight elbow bend. Go light — form over weight.'},
+{name:'Cable Tricep Pushdown',muscle:'Triceps',rest:'60s',tip:'Elbows pinned to sides. Only forearms move. Squeeze at bottom.'},
+{name:'Dips (Machine/Bench)',muscle:'Triceps + Chest',rest:'60s',tip:'Push down, elbows close. Don\'t go too deep — protect shoulders.'}
+]},
+pull: {
+title:'PULL — Back, Biceps',
+color:'pull',
+items:[
+{name:'Lat Pulldown Machine',muscle:'Lats (Back)',rest:'90s',tip:'Wider than shoulder grip. Pull to upper chest, squeeze shoulder blades.'},
+{name:'Seated Row Machine',muscle:'Mid-Back',rest:'90s',tip:'Chest against pad. Pull handles to torso, squeeze shoulder blades together.'},
+{name:'Cable Face Pulls',muscle:'Rear Delts + Upper Back',rest:'60s',tip:'Cable at face height. Pull towards face, split rope apart. Elbows high.'},
+{name:'Reverse Pec Deck (Rear Delt)',muscle:'Rear Delts',rest:'60s',tip:'Sit facing pad. Push handles backwards. Squeeze shoulder blades.'},
+{name:'Dumbbell Bicep Curls',muscle:'Biceps',rest:'60s',tip:'Palms forward. Curl to shoulders, elbows pinned. Don\'t swing body.'},
+{name:'Dumbbell Hammer Curls',muscle:'Biceps + Forearms',rest:'60s',tip:'Palms face each other (neutral grip). Great for grip strength.'}
+]},
+legs: {
+title:'LEGS — Quads, Hamstrings, Glutes, Calves',
+color:'legs',
+items:[
+{name:'Leg Press Machine',muscle:'Quads + Glutes',rest:'90s',tip:'Feet shoulder-width on plate. Push until almost straight, don\'t lock knees.'},
+{name:'Leg Extension Machine',muscle:'Quads',rest:'60s',tip:'Extend legs until straight, squeeze quads. Slow 3-sec lower.'},
+{name:'Seated Leg Curl Machine',muscle:'Hamstrings',rest:'60s',tip:'Curl heels down underneath seat. Squeeze hamstrings. Slow return.'},
+{name:'Hip Abduction Machine',muscle:'Glutes + Outer Thigh',rest:'60s',tip:'Push legs apart against resistance. Squeeze glutes at widest point.'},
+{name:'Goblet Squat (Dumbbell)',muscle:'Quads + Glutes + Core',rest:'90s',tip:'Hold dumbbell at chest. Squat to parallel. Chest up, push through heels.'},
+{name:'Standing Calf Raises',muscle:'Calves',rest:'45s',tip:'Rise on toes as high as possible. Lower below step for full stretch.'}
+]}
+};
+
+// 7-week progressive overload prescriptions
+const weeklyRx = [
+// Week 1 — Foundation
+{label:'Week 1 — Foundation',sub:'Learn movements. Go light. Focus on form.',
+push:['3×10','3×10','3×12','3×12','3×12','3×8'],
+pull:['3×10','3×10','3×15','3×12','3×10','3×10'],
+legs:['3×10','3×12','3×12','3×12','3×10','3×15']},
+// Week 2 — Build Consistency
+{label:'Week 2 — Build Consistency',sub:'Same weights. Add 1-2 reps per set.',
+push:['3×12','3×12','3×14','3×14','3×14','3×10'],
+pull:['3×12','3×12','3×15','3×14','3×12','3×12'],
+legs:['3×12','3×14','3×14','3×14','3×12','3×18']},
+// Week 3 — First Weight Increase
+{label:'Week 3 — First ↑ Weight',sub:'↑wt on compounds, drop reps to 10. Isolation push for 15.',
+push:['3×10 ↑wt','3×10 ↑wt','3×15','3×15','3×15','3×12'],
+pull:['3×10 ↑wt','3×10 ↑wt','3×15','3×15','3×12','3×12'],
+legs:['3×10 ↑wt','3×15','3×15','3×15','3×10 ↑wt','3×20']},
+// Week 4 — Push the Reps
+{label:'Week 4 — Push the Reps',sub:'Keep new weight. Build back to 12. Isolation: try ↑wt if 15 felt easy.',
+push:['3×12','3×12','3×12 ↑wt','3×12 ↑wt','3×12 ↑wt','3×10'],
+pull:['3×12','3×12','3×15','3×12 ↑wt','3×10 ↑wt','3×10 ↑wt'],
+legs:['3×12','3×12 ↑wt','3×12 ↑wt','3×12 ↑wt','3×12','3×15 ↑wt']},
+// Week 5 — Second Weight Increase
+{label:'Week 5 — Second ↑ Weight',sub:'Bump compounds up again. Drop to 10. Try 4th set if time.',
+push:['3-4×10 ↑wt','3-4×10 ↑wt','3×14','3×14','3×14','3×12'],
+pull:['3-4×10 ↑wt','3-4×10 ↑wt','3×15','3×14','3×12','3×12'],
+legs:['3-4×10 ↑wt','3×14','3×14','3×14','3-4×10 ↑wt','3×18']},
+// Week 6 — Volume Peak
+{label:'Week 6 — Volume Peak',sub:'4 sets on compounds. Push for 12 reps. Hardest week!',
+push:['4×12','4×12','3×15','3×15','3×15','3×12'],
+pull:['4×12','4×12','3×15','3×15','3×12 ↑wt','3×12 ↑wt'],
+legs:['4×12','3×15','3×15','3×15','4×12','3×20']},
+// Week 7 — Deload & Test
+{label:'Week 7 — Deload & Test',sub:'Reduce to 3 sets. Keep or test ↑weight. Body recovers & adapts.',
+push:['3×10 test↑','3×10 test↑','3×12','3×12','3×12','3×10'],
+pull:['3×10 test↑','3×10 test↑','3×15','3×12','3×10','3×10'],
+legs:['3×10 test↑','3×12','3×12','3×12','3×10 test↑','3×15']}
+];
+
+// 7 weeks × 3 day types of meals
+const meals = {
+gym: [
+// Week 1
+{breakfast:[{n:'Avocado & Poached Eggs',d:'2 poached eggs, smashed avocado on wholemeal toast + tea',k:480},{n:'Smoked Salmon & Scrambled Eggs',d:'Scrambled eggs with smoked salmon on wholemeal toast + tea',k:490},{n:'Porridge Power Bowl',d:'Oat porridge with banana, walnuts & flaxseed + tea',k:460}],lunch:[{n:'Grilled Chicken Wrap',d:'Grilled chicken salad in a wholemeal wrap',k:470},{n:'Tuna Mayo Sandwich',d:'Light tuna mayo on wholemeal bread + side salad',k:460},{n:'Chicken & Veg Soup',d:'Hearty chicken & vegetable soup with wholemeal roll',k:450}],dinner:[{n:'Chicken Tikka & Rice',d:'Chicken tikka with wholegrain rice & cucumber raita',k:650},{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:630},{n:'Homemade Beef Burger',d:'Lean beef burger in wholemeal bun + oven chips & salad',k:680}]},
+// Week 2
+{breakfast:[{n:'Shakshuka',d:'2 eggs in spiced tomato sauce + wholemeal bread + tea',k:480},{n:'Eggs, Halloumi & Avocado',d:'Scrambled eggs with grilled halloumi & avocado on toast + tea',k:490},{n:'Overnight Oats',d:'Overnight oats with berries, chia seeds & honey + tea',k:460}],lunch:[{n:'Chicken & Avocado Wrap',d:'Chicken & avocado in a wholemeal wrap with salad',k:480},{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed salad',k:470},{n:'Quinoa Power Bowl',d:'Quinoa bowl with grilled chicken, avocado & peppers',k:490}],dinner:[{n:'Palak Ghosht',d:'Lean lamb spinach curry with 1 roti',k:660},{n:'Chicken Stir Fry',d:'Chicken stir fry with wholegrain noodles & veg',k:630},{n:'Grilled Tuna Steak',d:'Grilled tuna steak with rice & stir-fried vegetables',k:620}]},
+// Week 3
+{breakfast:[{n:'Smoked Salmon & Avocado',d:'Smoked salmon with avocado on wholemeal toast + tea',k:490},{n:'Scrambled Eggs & Mushrooms',d:'2 scrambled eggs with grilled mushrooms, avocado & toast + tea',k:480},{n:'Modified English',d:'2 poached eggs, turkey rashers, beans, grilled tomato & 1 toast + tea',k:490}],lunch:[{n:'Tuna Jacket Potato',d:'Tuna & sweetcorn jacket potato with side salad',k:480},{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:470},{n:'Leftovers',d:'Leftover dinner from the night before — reheated',k:460}],dinner:[{n:'Charsi Lamb Karahi',d:'Lean charsi lamb karahi with 1 naan',k:680},{n:'Baked Cod',d:'Baked cod with sweet potato wedges & peas',k:620},{n:'Chicken Shawarma',d:'Chicken shawarma in wholemeal pitta with salad',k:640}]},
+// Week 4
+{breakfast:[{n:'Greek Yoghurt Bowl',d:'Greek yoghurt with granola, mixed berries & honey + tea',k:470},{n:'Smoked Salmon & Scrambled Eggs',d:'Scrambled eggs with smoked salmon on wholemeal toast + tea',k:490},{n:'Porridge Power Bowl',d:'Oat porridge with banana, walnuts & flaxseed + tea',k:460}],lunch:[{n:'Chicken & Brown Rice',d:'Grilled chicken with brown rice & salad',k:480},{n:'Modified English (Lunch)',d:'2 eggs, turkey rashers, beans, mushrooms & toast',k:490},{n:'Chicken & Avocado Wrap',d:'Chicken & avocado in a wholemeal wrap with salad',k:470}],dinner:[{n:'Lamb Chops',d:'Lean lamb chops with roasted Mediterranean veg & potatoes',k:690},{n:'Grilled Tuna Steak',d:'Grilled tuna steak with rice & stir-fried vegetables',k:630},{n:'Daal & Roti',d:'Lentil daal with 1 roti & salad',k:600}]},
+// Week 5
+{breakfast:[{n:'Scrambled Eggs & Mushrooms',d:'2 scrambled eggs with grilled mushrooms, avocado & toast + tea',k:480},{n:'Shakshuka',d:'2 eggs in spiced tomato sauce + wholemeal bread + tea',k:490},{n:'Smoked Salmon & Avocado Toast',d:'Smoked salmon with avocado on wholemeal toast + tea',k:480}],lunch:[{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed salad',k:470},{n:'Lentil Soup',d:'Hearty lentil soup with wholemeal bread',k:450},{n:'Tuna Mayo Sandwich',d:'Light tuna mayo on wholemeal bread + side salad',k:460}],dinner:[{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:630},{n:'Lasagne',d:'Lean mince lasagne (less cheese) with green salad',k:660},{n:'Chicken Haleem',d:'Chicken haleem with wholegrain rice',k:640}]},
+// Week 6
+{breakfast:[{n:'Eggs, Halloumi & Avocado',d:'Scrambled eggs with grilled halloumi & avocado on toast + tea',k:490},{n:'Modified English',d:'2 poached eggs, turkey rashers, beans, grilled tomato & 1 toast + tea',k:490},{n:'Overnight Oats',d:'Overnight oats with berries, chia seeds & honey + tea',k:460}],lunch:[{n:'Quinoa Power Bowl',d:'Quinoa bowl with grilled chicken, avocado & peppers',k:490},{n:'Chicken & Veg Soup',d:'Hearty chicken & vegetable soup with wholemeal roll',k:450},{n:'Tuna Jacket Potato',d:'Tuna & sweetcorn jacket potato with side salad',k:480}],dinner:[{n:'Baked Salmon',d:'Baked salmon with sweet potato mash & broccoli',k:620},{n:'Chicken Shawarma',d:'Chicken shawarma in wholemeal pitta with salad',k:640},{n:'Homemade Beef Burger',d:'Lean beef burger in wholemeal bun + oven chips & salad',k:680}]},
+// Week 7
+{breakfast:[{n:'Avocado & Poached Eggs',d:'2 poached eggs, smashed avocado on wholemeal toast + tea',k:480},{n:'Porridge Power Bowl',d:'Oat porridge with banana, walnuts & flaxseed + tea',k:460},{n:'Smoked Salmon & Scrambled Eggs',d:'Scrambled eggs with smoked salmon on wholemeal toast + tea',k:490}],lunch:[{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:470},{n:'Chicken & Brown Rice',d:'Grilled chicken with brown rice & salad',k:480},{n:'Salmon & Cream Cheese Bagel',d:'Smoked salmon with light cream cheese on wholemeal bagel + salad',k:450}],dinner:[{n:'Grilled Chicken & Quinoa',d:'Grilled chicken breast with quinoa & roasted veg',k:630},{n:'Palak Ghosht',d:'Lean lamb spinach curry with 1 roti',k:660},{n:'Baked Cod',d:'Baked cod with sweet potato wedges & peas',k:620}]}
+],
+rest: [
+// Week 1
+{lunch:[{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed green salad',k:560},{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:570},{n:'Tuna Jacket Potato',d:'Tuna & sweetcorn jacket potato with side salad',k:580}],dinner:[{n:'Palak Ghosht',d:'Lean lamb spinach curry with 1 roti',k:660},{n:'Baked Cod',d:'Baked cod with sweet potato wedges & peas',k:600},{n:'Chicken Stir Fry',d:'Chicken stir fry with wholegrain noodles & veg',k:630}]},
+// Week 2
+{lunch:[{n:'Chicken & Brown Rice',d:'Grilled chicken with brown rice & salad',k:570},{n:'Egg Mayo Sandwich',d:'Egg mayo on wholemeal bread + crisps & apple',k:560},{n:'Chicken & Veg Soup',d:'Hearty chicken & vegetable soup with wholemeal roll',k:550}],dinner:[{n:'Baked Salmon Teriyaki',d:'Salmon fillet in teriyaki glaze with rice & steamed broccoli',k:620},{n:'Lamb Chops',d:'Lean lamb chops with roasted Mediterranean veg & potatoes',k:680},{n:'Daal & Roti',d:'Lentil daal with 1 roti & salad',k:580}]},
+// Week 3
+{lunch:[{n:'Salmon & Avocado Wrap',d:'Smoked salmon with avocado in wholemeal wrap + salad',k:560},{n:'Lentil Soup',d:'Hearty lentil soup with wholemeal bread',k:550},{n:'Grilled Chicken Wrap',d:'Grilled chicken salad in a wholemeal wrap',k:570}],dinner:[{n:'Chicken Haleem',d:'Chicken haleem with wholegrain rice',k:640},{n:'Lasagne',d:'Lean mince lasagne (less cheese) with green salad',k:660},{n:'Grilled Chicken & Quinoa',d:'Grilled chicken breast with quinoa & roasted veg',k:620}]},
+// Week 4
+{lunch:[{n:'Tuna Jacket Potato',d:'Tuna & sweetcorn jacket potato with side salad',k:580},{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:570},{n:'Quinoa Power Bowl',d:'Quinoa bowl with grilled chicken, avocado & peppers',k:590}],dinner:[{n:'Chicken Tikka & Rice',d:'Chicken tikka with wholegrain rice & cucumber raita',k:650},{n:'Grilled Tuna Steak',d:'Tuna steak with sweet potato mash & steamed broccoli',k:620},{n:'Chicken Shawarma',d:'Chicken shawarma in wholemeal pitta with salad',k:640}]},
+// Week 5
+{lunch:[{n:'Grilled Chicken Wrap',d:'Grilled chicken salad in a wholemeal wrap',k:570},{n:'Egg Mayo Sandwich',d:'Egg mayo on wholemeal bread + crisps & apple',k:550},{n:'Leftovers',d:'Leftover dinner from the night before — reheated',k:560}],dinner:[{n:'Charsi Lamb Karahi',d:'Lean charsi lamb karahi with 1 naan',k:680},{n:'Baked Cod',d:'Baked cod with sweet potato wedges & peas',k:600},{n:'Grilled Chicken & Quinoa',d:'Grilled chicken breast with quinoa & roasted veg',k:630}]},
+// Week 6
+{lunch:[{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed green salad',k:560},{n:'Salmon & Cream Cheese Bagel',d:'Smoked salmon with light cream cheese on wholemeal bagel + salad',k:570},{n:'Chicken & Avocado Wrap',d:'Chicken & avocado in a wholemeal wrap with salad',k:580}],dinner:[{n:'Palak Ghosht',d:'Lean lamb spinach curry with 1 roti',k:660},{n:'Chicken Stir Fry',d:'Chicken stir fry with wholegrain noodles & veg',k:630},{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:640}]},
+// Week 7
+{lunch:[{n:'Tuna Jacket Potato',d:'Tuna & sweetcorn jacket potato with side salad',k:580},{n:'Leftovers',d:'Leftover dinner from the night before — reheated',k:560},{n:'Grilled Chicken Wrap',d:'Grilled chicken salad in a wholemeal wrap',k:570}],dinner:[{n:'Chicken Haleem',d:'Chicken haleem with wholegrain rice',k:640},{n:'Lamb Chops',d:'Lean lamb chops with roasted Mediterranean veg & potatoes',k:680},{n:'Daal & Roti',d:'Lentil daal with 1 roti & salad',k:600}]}
+],
+walk: [
+// Week 1
+{prewalk:[{n:'Banana & Dates',d:'1 banana + 3 medjool dates',k:150},{n:'Banana & Almonds',d:'1 banana + small handful of almonds',k:155}],brunch:[{n:'Overnight Oats',d:'Overnight oats with berries, chia seeds & honey + tea',k:400},{n:'Greek Yoghurt Bowl',d:'Greek yoghurt with granola, mixed berries & honey + tea',k:390},{n:'Shakshuka',d:'2 eggs baked in spiced tomato sauce + wholemeal bread + tea',k:410}],lunch:[{n:'Lentil Soup',d:'Hearty lentil soup with wholemeal bread',k:440},{n:'Chicken & Brown Rice',d:'Grilled chicken with brown rice & salad',k:460},{n:'Salmon & Cream Cheese Bagel',d:'Smoked salmon with light cream cheese on wholemeal bagel + salad',k:430}],dinner:[{n:'Charsi Lamb Karahi',d:'Lean charsi lamb karahi with 1 naan',k:680},{n:'Lasagne',d:'Lean mince lasagne (less cheese) with green salad',k:660},{n:'Chicken Haleem',d:'Chicken haleem with wholegrain rice',k:640}]},
+// Week 2
+{prewalk:[{n:'Apple & Peanut Butter',d:'1 apple with 1 tbsp peanut butter',k:150},{n:'Energy Bar',d:'Natural energy bar (~150 kcal)',k:150}],brunch:[{n:'Avocado & Poached Eggs',d:'2 poached eggs, smashed avocado on wholemeal toast + tea',k:400},{n:'Smoked Salmon & Eggs',d:'Scrambled eggs with smoked salmon on wholemeal toast + tea',k:410},{n:'Porridge Power Bowl',d:'Oat porridge with banana, walnuts & flaxseed + tea',k:390}],lunch:[{n:'Tuna Mayo Sandwich',d:'Light tuna mayo on wholemeal bread + side salad',k:450},{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:460},{n:'Lentil Soup',d:'Hearty lentil soup with wholemeal bread',k:420}],dinner:[{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:630},{n:'Chicken Tikka & Rice',d:'Chicken tikka with wholegrain rice & cucumber raita',k:650},{n:'Homemade Beef Burger',d:'Lean beef burger in wholemeal bun + oven chips & salad',k:680}]},
+// Week 3
+{prewalk:[{n:'Banana & Dates',d:'1 banana + 3 medjool dates',k:150},{n:'Banana & Almonds',d:'1 banana + small handful of almonds',k:155}],brunch:[{n:'Greek Yoghurt Bowl',d:'Greek yoghurt with granola, mixed berries & honey + tea',k:400},{n:'Eggs, Halloumi & Avocado',d:'Scrambled eggs with grilled halloumi & avocado on toast + tea',k:410},{n:'Shakshuka',d:'2 eggs baked in spiced tomato sauce + wholemeal bread + tea',k:400}],lunch:[{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed green salad',k:440},{n:'Quinoa Power Bowl',d:'Quinoa bowl with grilled chicken, avocado & peppers',k:460},{n:'Egg Mayo Sandwich',d:'Egg mayo on wholemeal bread + crisps & apple',k:450}],dinner:[{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:630},{n:'Daal & Roti',d:'Lentil daal with 1 roti & salad',k:600},{n:'Grilled Tuna Steak',d:'Grilled tuna steak with rice & stir-fried vegetables',k:650}]},
+// Week 4
+{prewalk:[{n:'Apple & Peanut Butter',d:'1 apple with 1 tbsp peanut butter',k:150},{n:'Energy Bar',d:'Natural energy bar (~150 kcal)',k:150}],brunch:[{n:'Avocado & Poached Eggs',d:'2 poached eggs, smashed avocado on wholemeal toast + tea',k:400},{n:'Overnight Oats',d:'Overnight oats with berries, chia seeds & honey + tea',k:390},{n:'Scrambled Eggs & Mushrooms',d:'2 scrambled eggs with grilled mushrooms, avocado & toast + tea',k:410}],lunch:[{n:'Tuna Mayo Sandwich',d:'Light tuna mayo on wholemeal bread + side salad',k:450},{n:'Chicken & Veg Soup',d:'Hearty chicken & vegetable soup with wholemeal roll',k:440},{n:'Salmon & Cream Cheese Bagel',d:'Smoked salmon with light cream cheese on wholemeal bagel + salad',k:430}],dinner:[{n:'Palak Ghosht',d:'Lean lamb spinach curry with 1 roti',k:670},{n:'Homemade Beef Burger',d:'Lean beef burger in wholemeal bun + oven chips & salad',k:680},{n:'Chicken Stir Fry',d:'Chicken stir fry with wholegrain noodles & veg',k:640}]},
+// Week 5
+{prewalk:[{n:'Banana & Dates',d:'1 banana + 3 medjool dates',k:150},{n:'Banana & Almonds',d:'1 banana + small handful of almonds',k:155}],brunch:[{n:'Smoked Salmon & Eggs',d:'Scrambled eggs with smoked salmon on wholemeal toast + tea',k:410},{n:'Porridge Power Bowl',d:'Oat porridge with banana, walnuts & flaxseed + tea',k:390},{n:'Modified English',d:'2 poached eggs, turkey rashers, beans, grilled tomato & 1 toast + tea',k:400}],lunch:[{n:'Chicken Tikka Wrap',d:'Chicken tikka in a wholemeal wrap with salad',k:460},{n:'Chicken & Brown Rice',d:'Grilled chicken with brown rice & salad',k:450},{n:'Quinoa Power Bowl',d:'Quinoa bowl with grilled chicken, avocado & peppers',k:460}],dinner:[{n:'Daal & Roti',d:'Lentil daal with 1 roti & salad',k:600},{n:'Grilled Tuna Steak',d:'Grilled tuna steak with rice & stir-fried vegetables',k:650},{n:'Lamb Chops',d:'Lean lamb chops with roasted Mediterranean veg & potatoes',k:680}]},
+// Week 6
+{prewalk:[{n:'Apple & Peanut Butter',d:'1 apple with 1 tbsp peanut butter',k:150},{n:'Energy Bar',d:'Natural energy bar (~150 kcal)',k:150}],brunch:[{n:'Avocado & Poached Eggs',d:'2 poached eggs, smashed avocado on wholemeal toast + tea',k:400},{n:'Greek Yoghurt Bowl',d:'Greek yoghurt with granola, mixed berries & honey + tea',k:390},{n:'Shakshuka',d:'2 eggs baked in spiced tomato sauce + wholemeal bread + tea',k:410}],lunch:[{n:'Grilled Chicken Wrap',d:'Grilled chicken salad in a wholemeal wrap',k:450},{n:'Lentil Soup',d:'Hearty lentil soup with wholemeal bread',k:430},{n:'Tuna Mayo Sandwich',d:'Light tuna mayo on wholemeal bread + side salad',k:450}],dinner:[{n:'Chicken Tikka & Rice',d:'Chicken tikka with wholegrain rice & cucumber raita',k:650},{n:'Lasagne',d:'Lean mince lasagne (less cheese) with green salad',k:660},{n:'Charsi Lamb Karahi',d:'Lean charsi lamb karahi with 1 naan',k:680}]},
+// Week 7
+{prewalk:[{n:'Banana & Dates',d:'1 banana + 3 medjool dates',k:150},{n:'Banana & Almonds',d:'1 banana + small handful of almonds',k:155}],brunch:[{n:'Scrambled Eggs & Mushrooms',d:'2 scrambled eggs with grilled mushrooms, avocado & toast + tea',k:400},{n:'Overnight Oats',d:'Overnight oats with berries, chia seeds & honey + tea',k:400},{n:'Smoked Salmon & Avocado',d:'Smoked salmon with avocado on wholemeal toast + tea',k:410}],lunch:[{n:'Egg Mayo Sandwich',d:'Egg mayo on wholemeal bread + crisps & apple',k:450},{n:'Tuna Mayo on Toast',d:'Tuna mayo (light) on wholemeal toast with mixed green salad',k:440},{n:'Chicken & Avocado Wrap',d:'Chicken & avocado in a wholemeal wrap with salad',k:460}],dinner:[{n:'Grilled Salmon',d:'Grilled salmon fillet with roasted veg & new potatoes',k:630},{n:'Chicken Stir Fry',d:'Chicken stir fry with wholegrain noodles & veg',k:640},{n:'Grilled Tuna Steak',d:'Grilled tuna steak with rice & stir-fried vegetables',k:650}]}
+]
+};
+
+const checklistItems = [
+'Push day completed','Pull day completed','Legs day completed',
+'Saturday long walk done','Hit calorie target most days','Drank 2L+ water daily','Got 7+ hours sleep'
+];
+
+// ====== STATE ======
+let state = JSON.parse(localStorage.getItem('healthApp') || '{}');
+if (!state.week) state.week = 1;
+if (!state.dayType) state.dayType = 'gym';
+if (!state.tab) state.tab = 'dashboard';
+if (!state.checks) state.checks = {};
+if (!state.progress) state.progress = {};
+
+function save() { localStorage.setItem('healthApp', JSON.stringify(state)); }
+
+// ====== TAB SWITCHING ======
+function switchTab(tab) {
+state.tab = tab; save();
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.getElementById('page-' + tab).classList.add('active');
+document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+document.querySelector(`[data-page="${tab}"]`).classList.add('active');
+}
+
+// ====== WEEK SELECTOR ======
+function buildWeekSelectors() {
+['ex-weeks','ml-weeks','pr-weeks'].forEach(id => {
+const c = document.getElementById(id);
+let h = '';
+for (let i = 1; i <= 7; i++) {
+h += `<button class="week-btn${state.week === i ? ' active' : ''}" onclick="setWeek(${i})">Wk ${i}</button>`;
+}
+c.innerHTML = h;
+});
+}
+
+function setWeek(w) {
+state.week = w; save();
+buildWeekSelectors();
+renderExercise();
+renderMeals();
+renderProgress();
+document.getElementById('dash-week').textContent = w;
+highlightTables();
+}
+
+// ====== DAY TYPE ======
+function setDayType(dt) {
+state.dayType = dt; save();
+document.querySelectorAll('.day-btn').forEach(b => {
+b.classList.remove('active-gym','active-rest','active-walk');
+if (b.dataset.day === dt) b.classList.add('active-' + dt);
+});
+renderMeals();
+}
+
+// ====== EXERCISE RENDER ======
+function renderExercise() {
+const w = state.week - 1;
+const rx = weeklyRx[w];
+const tm = treadmill[w];
+const wk = longWalk[w];
+
+document.getElementById('ex-treadmill').innerHTML = `
+<div class="treadmill-card">
+<div class="icon">🏃</div>
+<div class="info">Treadmill — ${tm.b1}<span>${tm.b2} · ~${tm.cal} kcal</span></div>
+</div>`;
+
+document.getElementById('ex-walk').innerHTML = `
+<div class="walk-card">
+<div class="icon">🚶</div>
+<div class="info">Saturday Walk — ${wk.dur}<span>${wk.dist} · ${wk.pace}</span></div>
+</div>`;
+
+['push','pull','legs'].forEach(type => {
+const ex = exercises[type];
+const rxArr = rx[type];
+const headerClass = type === 'push' ? 'push-header' : type === 'pull' ? 'pull-header' : 'legs-header';
+let h = `<div class="exercise-section">
+<div class="exercise-section-header ${headerClass}">${ex.title}<span>${rx.label} — ${rx.sub}</span></div>`;
+ex.items.forEach((item, i) => {
+const tipId = `tip-${type}-${i}`;
+h += `<div class="exercise-item">
+<div style="flex:1">
+<div class="ex-name">${item.name}</div>
+<div style="font-size:.72rem;color:var(--text3)">${item.muscle} · Rest: ${item.rest}</div>
+<div class="tips-toggle" onclick="toggleTip('${tipId}')">Form tip ▾</div>
+<div class="form-tips" id="${tipId}"><div class="form-tip">${item.tip}</div></div>
+</div>
+<div class="ex-prescription">${rxArr[i]}</div>
+</div>`;
+});
+h += '</div>';
+document.getElementById('ex-' + type).innerHTML = h;
+});
+}
+
+function toggleTip(id) {
+document.getElementById(id).classList.toggle('open');
+}
+
+// ====== MEALS RENDER ======
+function renderMeals() {
+const w = state.week - 1;
+const dt = state.dayType;
+const data = meals[dt][w];
+const kcalClass = 'kcal-' + dt;
+const labelClass = dt + '-l';
+let h = '';
+
+if (dt === 'gym') {
+h += mealBlock('Post-Gym Breakfast', data.breakfast, kcalClass, labelClass);
+h += mealBlock('Lunch', data.lunch, kcalClass, labelClass);
+h += mealBlock('Dinner', data.dinner, kcalClass, labelClass);
+h += '<div class="tea-note">+ Tea & 1 biscuit (~80 kcal)</div>';
+} else if (dt === 'rest') {
+h += '<div class="card" style="text-align:center;padding:14px;margin-bottom:14px;background:var(--gray-light);border-radius:var(--radius)"><span style="font-size:.85rem;color:var(--gray);font-weight:600">☕ Coffee only — no breakfast</span></div>';
+h += mealBlock('Lunch', data.lunch, kcalClass, labelClass);
+h += mealBlock('Dinner', data.dinner, kcalClass, labelClass);
+h += '<div class="tea-note">Coffee only in the morning · + Tea & 1 biscuit (~80 kcal)</div>';
+} else {
+h += mealBlock('Pre-Walk Snack', data.prewalk, kcalClass, labelClass);
+h += mealBlock('Post-Walk Brunch', data.brunch, kcalClass, labelClass);
+h += mealBlock('Lunch', data.lunch, kcalClass, labelClass);
+h += mealBlock('Dinner', data.dinner, kcalClass, labelClass);
+h += '<div class="tea-note">+ Tea & 1 biscuit (~80 kcal)</div>';
+}
+
+document.getElementById('ml-content').innerHTML = h;
+}
+
+function mealBlock(label, items, kcalClass, labelClass) {
+const letters = ['A','B','C'];
+let h = `<div class="meal-section"><div class="meal-label ${labelClass}">${label}</div><div class="meal-options">`;
+items.forEach((m, i) => {
+h += `<div class="meal-opt">
+<div class="opt-letter">Option ${letters[i]}</div>
+<div class="opt-name">${m.n}</div>
+<div class="opt-desc">${m.d}</div>
+<span class="kcal ${kcalClass}">${m.k} kcal</span>
+</div>`;
+});
+h += '</div></div>';
+return h;
+}
+
+// ====== PROGRESS RENDER ======
+function renderProgress() {
+const w = state.week;
+const key = 'w' + w;
+const checks = state.checks[key] || {};
+
+let h = '';
+checklistItems.forEach((item, i) => {
+const checked = checks[i];
+h += `<div class="check-item">
+<div class="check-box${checked ? ' checked' : ''}" onclick="toggleCheck(${i})"></div>
+<div class="check-label${checked ? ' done' : ''}">${item}</div>
+</div>`;
+});
+document.getElementById('checklist').innerHTML = h;
+
+// Load saved values
+const prog = state.progress[key] || {};
+document.getElementById('inp-weight').value = prog.weight || '';
+document.getElementById('inp-waist').value = prog.waist || '';
+
+// History
+let hist = '';
+for (let i = 1; i <= 7; i++) {
+const p = state.progress['w' + i];
+if (p && (p.weight || p.waist)) {
+hist += `<div class="history-entry"><span>Week ${i}</span><span>${p.weight ? p.weight + ' kg' : '—'} / ${p.waist ? p.waist + ' cm' : '—'}</span></div>`;
+}
+}
+document.getElementById('progress-history').innerHTML = hist || '<div style="font-size:.85rem;color:var(--text3)">No data saved yet</div>';
+}
+
+function toggleCheck(i) {
+const key = 'w' + state.week;
+if (!state.checks[key]) state.checks[key] = {};
+state.checks[key][i] = !state.checks[key][i];
+save();
+renderProgress();
+}
+
+function saveProgress() {
+const key = 'w' + state.week;
+const weight = document.getElementById('inp-weight').value;
+const waist = document.getElementById('inp-waist').value;
+if (!state.progress[key]) state.progress[key] = {};
+if (weight) state.progress[key].weight = weight;
+if (waist) state.progress[key].waist = waist;
+save();
+renderProgress();
+// Brief feedback
+const btn = document.querySelector('.save-btn');
+btn.textContent = '✓ Saved!';
+btn.style.background = '#059669';
+setTimeout(() => { btn.textContent = 'Save This Week'; btn.style.background = ''; }, 1500);
+}
+
+// ====== TABLE HIGHLIGHTING ======
+function highlightTables() {
+document.querySelectorAll('.tm-table tr, .wk-table tr').forEach(tr => tr.classList.remove('current-week'));
+document.querySelectorAll('.tm-table tr').forEach((tr, i) => {
+if (i === state.week) tr.classList.add('current-week');
+});
+document.querySelectorAll('.wk-table tr').forEach((tr, i) => {
+if (i === state.week) tr.classList.add('current-week');
+});
+}
+
+// ====== INIT ======
+function init() {
+buildWeekSelectors();
+setDayType(state.dayType);
+renderExercise();
+renderMeals();
+renderProgress();
+switchTab(state.tab);
+document.getElementById('dash-week').textContent = state.week;
+highlightTables();
+}
+
+init();
+</script>
+</body>
+</html>
